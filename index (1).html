@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Informasi Cafe Dapur Hijrah - Meulaboh</title>
+  <style>
+    :root {
+      --forest: #113823;
+      --forest-mid: #247043;
+      --forest-light: #e8f3ec;
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --text: #1c221e;
+      --muted: #5c6862;
+      --border: #d6dfda;
+      --warning-bg: #fef3c7;
+      --warning-txt: #92400e;
+      --info-bg: #dbeafe;
+      --info-txt: #1e40af;
+      --success-bg: #dcfce7;
+      --success-txt: #166534;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN SCREEN */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #113823 0%, #247043 100%);
+    }
+    .login-card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+    }
+    .login-badge {
+      display: inline-block;
+      background: var(--forest-light);
+      color: var(--forest-mid);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      letter-spacing: 0.4px;
+    }
+    .login-card h1 { font-size: 22px; color: var(--forest); margin-bottom: 4px; }
+    .login-card p.sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+    .form-control:focus { border-color: var(--forest-mid); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--forest-mid); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--forest); }
+    .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: var(--forest-light); }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    .cred-box {
+      margin-top: 16px;
+      background: #f8faf9;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .cred-box strong { color: var(--forest); }
+    .error-msg {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* APP LAYOUT */
+    .app-container { display: none; min-height: 100vh; }
+    .layout { display: flex; min-height: 100vh; }
+
+    .sidebar {
+      width: 260px;
+      background: var(--forest);
+      color: #fff;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .brand { margin-bottom: 22px; padding: 0 6px; }
+    .brand h2 { font-size: 18px; font-weight: 700; }
+    .brand span { font-size: 12px; color: #a7c4b5; }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item {
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #dce8e1;
+    }
+    .nav-item:hover { background: rgba(255,255,255,0.08); }
+    .nav-item.active { background: var(--forest-mid); color: #fff; font-weight: 600; }
+    .nav-badge {
+      background: #fbbf24;
+      color: #113823;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.14); display: flex; flex-direction: column; gap: 8px; }
+    .user-pill { font-size: 12.5px; color: #cde0d5; padding: 4px 6px; }
+    .btn-sidebar {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sidebar:hover { background: rgba(255,255,255,0.18); }
+
+    .main-content { flex: 1; padding: 20px; max-width: 1100px; margin: 0 auto; width: 100%; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 18px; font-weight: 700; color: var(--forest); }
+    .card-sub { font-size: 13px; color: var(--muted); }
+
+    .role-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .role-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .role-pill.active { background: var(--forest); color: #fff; border-color: var(--forest); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    .kpi-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 700; color: var(--forest); margin-bottom: 4px; }
+    .kpi-note { font-size: 12px; color: var(--muted); }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f8faf9; color: var(--muted); font-weight: 600; font-size: 12.5px; }
+
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-baru { background: var(--warning-bg); color: var(--warning-txt); }
+    .badge-diproses { background: var(--info-bg); color: var(--info-txt); }
+    .badge-selesai { background: var(--success-bg); color: var(--success-txt); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .mobile-topbar {
+      display: none;
+      background: var(--forest);
+      color: #fff;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    @media (max-width: 820px) {
+      .layout { flex-direction: column; }
+      .mobile-topbar { display: flex; }
+      .sidebar { width: 100%; display: none; }
+      .sidebar.open { display: flex; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HALAMAN LOGIN -->
+  <div id="loginScreen" class="login-wrapper">
+    <div class="login-card">
+      <span class="login-badge">CAFE DAPUR HIJRAH • MEULABOH</span>
+      <h1>Login Sistem Operasional</h1>
+      <p class="sub">Masuk menggunakan akun Admin, Kasir &amp; Pelayan, Dapur &amp; Bar, atau Pemilik.</p>
+
+      <div id="loginError" class="error-msg">Username atau password salah. Gunakan <strong>teknologiinformasi</strong>.</div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="roleSelect">Pilih Akun / Peran</label>
+          <select id="roleSelect" class="form-control">
+            <option value="Admin">Admin (Pengelola Sistem)</option>
+            <option value="Kasir & Pelayan">Kasir &amp; Pelayan</option>
+            <option value="Dapur & Bar">Dapur &amp; Bar</option>
+            <option value="Pemilik">Pemilik Cafe</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="usernameInput">Username</label>
+          <input type="text" id="usernameInput" class="form-control" value="teknologiinformasi" placeholder="Masukkan username" required />
+        </div>
+        <div class="form-group">
+          <label for="passwordInput">Password</label>
+          <input type="password" id="passwordInput" class="form-control" value="teknologiinformasi" placeholder="Masukkan password" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Masuk ke Dashboard</button>
+      </form>
+
+      <div class="cred-box">
+        <strong>Akun Pengujian (Semua Peran):</strong><br />
+        • Admin — Username: <strong>teknologiinformasi</strong> | Password: <strong>teknologiinformasi</strong><br />
+        • Kasir &amp; Pelayan — Username: <strong>teknologiinformasi</strong> | Password: <strong>teknologiinformasi</strong><br />
+        • Dapur &amp; Bar — Username: <strong>teknologiinformasi</strong> | Password: <strong>teknologiinformasi</strong><br />
+        • Pemilik — Username: <strong>teknologiinformasi</strong> | Password: <strong>teknologiinformasi</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appContainer" class="app-container">
+    <div class="mobile-topbar">
+      <strong>Cafe Dapur Hijrah</strong>
+      <button class="btn btn-sm btn-outline" onclick="toggleMobileMenu()">Menu ☰</button>
+    </div>
+
+    <div class="layout">
+      <aside id="sidebar" class="sidebar">
+        <div>
+          <div class="brand">
+            <h2>Cafe Dapur Hijrah</h2>
+            <span>Suak Ribee • Meulaboh</span>
+          </div>
+          <ul class="nav-list">
+            <li class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard', this)">Dashboard</li>
+            <li class="nav-item" data-tab="pesanan" onclick="switchTab('pesanan', this)">Pencatatan Pesanan</li>
+            <li class="nav-item" data-tab="dapur" onclick="switchTab('dapur', this)">
+              <span>Antrean Dapur &amp; Bar</span>
+              <span id="navKitchenBadge" class="nav-badge">2</span>
+            </li>
+            <li class="nav-item" data-tab="menu" onclick="switchTab('menu', this)">Daftar Menu &amp; Stok</li>
+            <li class="nav-item" data-tab="laporan" onclick="switchTab('laporan', this)">Laporan dan Rekap</li>
+            <li class="nav-item" data-tab="identitas" onclick="switchTab('identitas', this)">Identitas Cafe</li>
+            <li class="nav-item" data-tab="akun" onclick="switchTab('akun', this)">Manajemen Akun</li>
+          </ul>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-pill">Login sebagai: <strong id="loggedRoleLabel">Admin</strong><br />User: <strong>teknologiinformasi</strong></div>
+          <button class="btn-sidebar" onclick="resetData()">Reset Data Awal</button>
+          <button class="btn-sidebar" style="background:#991b1b;border-color:#b91c1c;" onclick="logout()">Keluar / Ganti Akun</button>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <!-- HEADER PERAN -->
+        <div class="card">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <div id="pageTitle" class="card-title">Dashboard</div>
+              <div class="card-sub">Ringkasan operasional Cafe Dapur Hijrah • Meulaboh</div>
+            </div>
+            <div style="font-size:12.5px;color:var(--forest-mid);font-weight:600;background:var(--forest-light);padding:6px 12px;border-radius:999px;">
+              Akun Aktif: <span id="activeUserTop">Admin (teknologiinformasi)</span>
+            </div>
+          </div>
+          <div class="role-pills">
+            <span style="font-size:13px;color:var(--muted);font-weight:600;">Peran:</span>
+            <button class="role-pill active" onclick="setQuickRole('Admin', this)">Admin</button>
+            <button class="role-pill" onclick="setQuickRole('Kasir & Pelayan', this)">Kasir &amp; Pelayan</button>
+            <button class="role-pill" onclick="setQuickRole('Dapur & Bar', this)">Dapur &amp; Bar</button>
+            <button class="role-pill" onclick="setQuickRole('Pemilik', this)">Pemilik</button>
+          </div>
+        </div>
+
+        <!-- TAB 1: DASHBOARD -->
+        <section id="tab-dashboard" class="section active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Menu</div>
+              <div id="kpiTotalMenu" class="kpi-val">5</div>
+              <div class="kpi-note">Akumulasi seluruh item menu</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Antrean Dapur Aktif</div>
+              <div id="kpiKitchen" class="kpi-val">2</div>
+              <div class="kpi-note">Status Baru &amp; Diproses</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Menu Tersedia</div>
+              <div id="kpiAvailMenu" class="kpi-val">5</div>
+              <div class="kpi-note">Siap dijual hari ini</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Nilai Pesanan (Non-Batal)</div>
+              <div id="kpiRevenue" class="kpi-val">Rp 85.000</div>
+              <div class="kpi-note">Rekap transaksi tercatat</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" style="font-size:16px;">Pesanan Terbaru</div>
+              <button class="btn btn-sm btn-primary" style="width:auto;" onclick="switchTab('dapur')">Lihat Antrean Dapur</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID Pesanan</th>
+                    <th>Meja / Pelanggan</th>
+                    <th>Ringkasan Item</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashOrderBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: PENCATATAN PESANAN -->
+        <section id="tab-pesanan" class="section">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title" style="font-size:16px;">Katalog Menu</div>
+                <input type="text" id="searchMenu" class="form-control" style="max-width:200px;padding:7px 10px;" placeholder="Cari menu..." oninput="renderAll()" />
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Menu</th>
+                      <th>Harga</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="catalogBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title" style="font-size:16px;margin-bottom:12px;">Draft Pesanan Baru</div>
+              <div class="form-group">
+                <label>Nama Pelanggan / No. Meja</label>
+                <input type="text" id="customerInput" class="form-control" placeholder="Contoh: Meja 04 / Bawa Pulang" />
+              </div>
+              <div class="table-wrap" style="margin-bottom:12px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Qty</th>
+                      <th>Subtotal</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="draftBody"></tbody>
+                </table>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;">
+                <strong style="font-size:16px;">Total: <span id="draftTotal">Rp 0</span></strong>
+                <button class="btn btn-primary" style="width:auto;" onclick="saveOrder()">Simpan Pesanan</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" style="font-size:16px;">Riwayat Pesanan</div>
+              <select id="filterStatus" class="form-control" style="max-width:180px;padding:7px 10px;" onchange="renderAll()">
+                <option value="ALL">Semua Status</option>
+                <option value="Baru">Baru</option>
+                <option value="Diproses">Diproses</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Pelanggan / Meja</th>
+                    <th>Item</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: ANTREAN DAPUR & BAR -->
+        <section id="tab-dapur" class="section">
+          <div class="card">
+            <div class="card-title" style="font-size:16px;margin-bottom:12px;">Antrean Dapur &amp; Bar</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Pelanggan / Meja</th>
+                    <th>Item</th>
+                    <th>Status</th>
+                    <th>Ubah Status</th>
+                  </tr>
+                </thead>
+                <tbody id="kitchenBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: DAFTAR MENU & STOK -->
+        <section id="tab-menu" class="section">
+          <div class="card">
+            <div class="card-title" style="font-size:16px;margin-bottom:12px;">Tambah Menu Baru</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
+              <input type="text" id="newMenuName" class="form-control" placeholder="Nama menu (mis. Kopi Gayo)" />
+              <input type="text" id="newMenuCat" class="form-control" placeholder="Kategori (Kopi / Makanan)" />
+              <input type="number" id="newMenuPrice" class="form-control" placeholder="Harga (mis. 18000)" />
+              <button class="btn btn-primary" onclick="addMenu()">Tambah</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="font-size:16px;margin-bottom:12px;">Daftar Menu &amp; Ketersediaan</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Menu</th>
+                    <th>Kategori</th>
+                    <th>Harga</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="menuManageBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: LAPORAN & REKAP -->
+        <section id="tab-laporan" class="section">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" style="font-size:16px;">Laporan dan Rekap Transaksi</div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="month" id="reportMonth" class="form-control" value="2026-12" style="padding:7px 10px;" />
+                <button class="btn btn-sm btn-primary" style="width:auto;" onclick="downloadCSV()">Unduh CSV</button>
+              </div>
+            </div>
+            <div id="reportSummary" style="margin-bottom:12px;font-size:14px;font-weight:600;color:var(--forest);"></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Pelanggan / Meja</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody id="reportBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 6: IDENTITAS CAFE -->
+        <section id="tab-identitas" class="section">
+          <div class="card">
+            <div class="card-title" style="font-size:16px;margin-bottom:10px;">Identitas Usaha Cafe</div>
+            <p style="font-size:14px;line-height:1.7;">
+              <strong>Nama Usaha:</strong> Cafe Dapur Hijrah<br />
+              <strong>Alamat:</strong> Jl. Bungong Jaroe, Suak Ribee, Meulaboh, Kabupaten Aceh Barat<br />
+              <strong>Instagram:</strong> @dapurhijrah2020 (Dapurhijrah cafe)<br />
+              <strong>Deskripsi:</strong> Layanan kedai kopi dan kuliner santai dengan suasana halaman terbuka, kanopi lampu gantung, dan area duduk tepi kolam.
+            </p>
+          </div>
+        </section>
+
+        <!-- TAB 7: MANAJEMEN AKUN (ADMIN & PENGGUNA LAINNYA) -->
+        <section id="tab-akun" class="section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title" style="font-size:16px;">Daftar Akun Admin &amp; Pengguna Lainnya</div>
+                <div class="card-sub">Seluruh akun menggunakan username dan password standar pengujian: <strong>teknologiinformasi</strong></div>
+              </div>
+              <button class="btn btn-sm btn-outline" onclick="togglePassVisibility()">Tampilkan / Sembunyikan Password</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Peran / Jabatan</th>
+                    <th>Username</th>
+                    <th>Password</th>
+                    <th>Hak Akses</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="accountsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const ACCOUNTS = [
+      { role: "Admin", username: "teknologiinformasi", password: "teknologiinformasi", access: "Akses penuh seluruh modul & pengaturan" },
+      { role: "Kasir & Pelayan", username: "teknologiinformasi", password: "teknologiinformasi", access: "Pencatatan pesanan & pemantauan status" },
+      { role: "Dapur & Bar", username: "teknologiinformasi", password: "teknologiinformasi", access: "Antrean pesanan & pembaruan status masak" },
+      { role: "Pemilik", username: "teknologiinformasi", password: "teknologiinformasi", access: "Dashboard KPI, laporan omzet & rekap CSV" }
+    ];
+
+    const DEFAULT_MENUS = [
+      { id: 1, name: "Kopi Sanger Panas", category: "Kopi", price: 12000, available: true },
+      { id: 2, name: "Es Kopi Susu Hijrah", category: "Kopi", price: 18000, available: true },
+      { id: 3, name: "Mie Aceh Spesial", category: "Makanan", price: 25000, available: true },
+      { id: 4, name: "Nasi Goreng Kampung", category: "Makanan", price: 22000, available: true },
+      { id: 5, name: "Kentang Goreng", category: "Makanan", price: 15000, available: true }
+    ];
+
+    const DEFAULT_ORDERS = [
+      { id: "ORD-101", customer: "Meja 02", items: "Kopi Sanger Panas x2", total: 24000, status: "Baru" },
+      { id: "ORD-102", customer: "Meja 05", items: "Mie Aceh Spesial x1", total: 25000, status: "Diproses" },
+      { id: "ORD-103", customer: "Bawa Pulang", items: "Es Kopi Susu Hijrah x2", total: 36000, status: "Selesai" }
+    ];
+
+    let menus = JSON.parse(localStorage.getItem("dh_menus_v2")) || JSON.parse(JSON.stringify(DEFAULT_MENUS));
+    let orders = JSON.parse(localStorage.getItem("dh_orders_v2")) || JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+    let draft = [];
+    let currentRole = localStorage.getItem("dh_logged_role") || "";
+    let showPlainPass = true;
+
+    function formatRp(num) {
+      return "Rp " + Number(num).toLocaleString("id-ID");
+    }
+
+    function saveState() {
+      localStorage.setItem("dh_menus_v2", JSON.stringify(menus));
+      localStorage.setItem("dh_orders_v2", JSON.stringify(orders));
+    }
+
+    // AUTHENTICATION
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const role = document.getElementById("roleSelect").value;
+      const user = document.getElementById("usernameInput").value.trim();
+      const pass = document.getElementById("passwordInput").value.trim();
+
+      const valid = ACCOUNTS.find(a => a.role === role && a.username === user && a.password === pass);
+      if (valid) {
+        currentRole = role;
+        localStorage.setItem("dh_logged_role", role);
+        document.getElementById("loginError").style.display = "none";
+        showApp();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    });
+
+    function showApp() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appContainer").style.display = "block";
+      updateRoleLabels();
+      renderAll();
+    }
+
+    function logout() {
+      currentRole = "";
+      localStorage.removeItem("dh_logged_role");
+      document.getElementById("appContainer").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+    }
+
+    function updateRoleLabels() {
+      document.getElementById("loggedRoleLabel").textContent = currentRole;
+      document.getElementById("activeUserTop").textContent = currentRole + " (teknologiinformasi)";
+      document.querySelectorAll(".role-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.textContent.trim() === currentRole);
+      });
+    }
+
+    function setQuickRole(role, btn) {
+      currentRole = role;
+      localStorage.setItem("dh_logged_role", role);
+      updateRoleLabels();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById("sidebar").classList.toggle("open");
+    }
+
+    function switchTab(tabName, el) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("tab-" + tabName).classList.add("active");
+
+      document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+      const targetNav = el || document.querySelector(`.nav-item[data-tab="${tabName}"]`);
+      if (targetNav) targetNav.classList.add("active");
+
+      const titles = {
+        dashboard: "Dashboard",
+        pesanan: "Pencatatan Pesanan",
+        dapur: "Antrean Dapur & Bar",
+        menu: "Daftar Menu & Stok",
+        laporan: "Laporan dan Rekap",
+        identitas: "Identitas Cafe",
+        akun: "Manajemen Akun"
+      };
+      document.getElementById("pageTitle").textContent = titles[tabName] || "Dashboard";
+      document.getElementById("sidebar").classList.remove("open");
+      renderAll();
+    }
+
+    function statusBadge(st) {
+      if (st === "Baru") return `<span class="badge badge-baru">Baru</span>`;
+      if (st === "Diproses") return `<span class="badge badge-diproses">Diproses</span>`;
+      return `<span class="badge badge-selesai">Selesai</span>`;
+    }
+
+    function addToDraft(id) {
+      const m = menus.find(x => x.id === id);
+      if (!m || !m.available) return;
+      const existing = draft.find(d => d.id === id);
+      if (existing) existing.qty += 1;
+      else draft.push({ id: m.id, name: m.name, price: m.price, qty: 1 });
+      renderDraft();
+    }
+
+    function removeDraft(idx) {
+      draft.splice(idx, 1);
+      renderDraft();
+    }
+
+    function renderDraft() {
+      const tbody = document.getElementById("draftBody");
+      if (draft.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted);">Belum ada item dipilih</td></tr>`;
+        document.getElementById("draftTotal").textContent = "Rp 0";
+        return;
+      }
+      let total = 0;
+      tbody.innerHTML = draft.map((d, i) => {
+        const sub = d.price * d.qty;
+        total += sub;
+        return `<tr>
+          <td>${d.name}</td>
+          <td>${d.qty}</td>
+          <td>${formatRp(sub)}</td>
+          <td><button class="btn btn-sm btn-danger" onclick="removeDraft(${i})">Hapus</button></td>
+        </tr>`;
+      }).join("");
+      document.getElementById("draftTotal").textContent = formatRp(total);
+    }
+
+    function saveOrder() {
+      if (draft.length === 0) { alert("Pilih minimal 1 item menu."); return; }
+      const cust = document.getElementById("customerInput").value.trim() || "Pelanggan Umum";
+      const total = draft.reduce((s, d) => s + d.price * d.qty, 0);
+      const summary = draft.map(d => `${d.name} x${d.qty}`).join(", ");
+      const nextNum = 101 + orders.length;
+      orders.unshift({
+        id: "ORD-" + nextNum,
+        customer: cust,
+        items: summary,
+        total: total,
+        status: "Baru"
+      });
+      draft = [];
+      document.getElementById("customerInput").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function updateOrderStatus(id, newStatus) {
+      const ord = orders.find(o => o.id === id);
+      if (ord) {
+        ord.status = newStatus;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function addMenu() {
+      const name = document.getElementById("newMenuName").value.trim();
+      const cat = document.getElementById("newMenuCat").value.trim() || "Kopi";
+      const price = parseInt(document.getElementById("newMenuPrice").value, 10);
+      if (!name || isNaN(price) || price <= 0) {
+        alert("Lengkapi nama menu dan harga yang valid.");
+        return;
+      }
+      menus.push({ id: Date.now(), name, category: cat, price, available: true });
+      document.getElementById("newMenuName").value = "";
+      document.getElementById("newMenuCat").value = "";
+      document.getElementById("newMenuPrice").value = "";
+      saveState();
+      renderAll();
+    }
+
+    function toggleAvail(id) {
+      const m = menus.find(x => x.id === id);
+      if (m) {
+        m.available = !m.available;
+        saveState();
+        renderAll();
+      }
+    }
+
+    function togglePassVisibility() {
+      showPlainPass = !showPlainPass;
+      renderAccounts();
+    }
+
+    function renderAccounts() {
+      const tbody = document.getElementById("accountsBody");
+      tbody.innerHTML = ACCOUNTS.map((acc, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${acc.role}</strong></td>
+          <td><code>${acc.username}</code></td>
+          <td><code>${showPlainPass ? acc.password : "••••••••••••••••••"}</code></td>
+          <td>${acc.access}</td>
+          <td><span class="badge badge-selesai">Aktif</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function downloadCSV() {
+  let csv = "ID Pesanan,Pelanggan/Meja,Item,Total,Status\n";
+  orders.forEach(o => {
+    csv += `"${o.id}","${o.customer}","${o.items}",${o.total},"${o.status}"\n`;
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "rekap_cafe_dapur_hijrah.csv";
+  a.click();
+}
+
+    function resetData() {
+      menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+      orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+      draft = [];
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      const activeKitchen = orders.filter(o => o.status === "Baru" || o.status === "Diproses").length;
+      const availCount = menus.filter(m => m.available).length;
+      const totalRev = orders.reduce((s, o) => s + o.total, 0);
+
+      document.getElementById("kpiTotalMenu").textContent = menus.length;
+      document.getElementById("kpiKitchen").textContent = activeKitchen;
+      document.getElementById("navKitchenBadge").textContent = activeKitchen;
+      document.getElementById("kpiAvailMenu").textContent = availCount;
+      document.getElementById("kpiRevenue").textContent = formatRp(totalRev);
+
+      // Dashboard Table
+      document.getElementById("dashOrderBody").innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.customer}</td>
+          <td>${o.items}</td>
+          <td>${formatRp(o.total)}</td>
+          <td>${statusBadge(o.status)}</td>
+        </tr>
+      `).join("");
+
+      // Catalog
+      const q = (document.getElementById("searchMenu").value || "").toLowerCase();
+      document.getElementById("catalogBody").innerHTML = menus
+        .filter(m => m.name.toLowerCase().includes(q))
+        .map(m => `
+          <tr>
+            <td>${m.name}</td>
+            <td>${formatRp(m.price)}</td>
+            <td>
+              ${m.available
+                ? `<button class="btn btn-sm btn-primary" style="width:auto;" onclick="addToDraft(${m.id})">Pilih</button>`
+                : `<span class="badge badge-baru">Habis</span>`}
+            </td>
+          </tr>
+        `).join("");
+
+      renderDraft();
+
+      // History
+      const stFilter = document.getElementById("filterStatus").value;
+      document.getElementById("historyBody").innerHTML = orders
+        .filter(o => stFilter === "ALL" || o.status === stFilter)
+        .map(o => `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.customer}</td>
+            <td>${o.items}</td>
+            <td>${formatRp(o.total)}</td>
+            <td>${statusBadge(o.status)}</td>
+          </tr>
+        `).join("");
+
+      // Kitchen
+      document.getElementById("kitchenBody").innerHTML = orders.map(o => {
+        let actionBtn = "-";
+        if (o.status === "Baru") {
+          actionBtn = `<button class="btn btn-sm btn-primary" style="width:auto;" onclick="updateOrderStatus('${o.id}','Diproses')">Tandai Diproses</button>`;
+        } else if (o.status === "Diproses") {
+          actionBtn = `<button class="btn btn-sm btn-primary" style="width:auto;" onclick="updateOrderStatus('${o.id}','Selesai')">Tandai Selesai</button>`;
+        }
+        return `<tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.customer}</td>
+          <td>${o.items}</td>
+          <td>${statusBadge(o.status)}</td>
+          <td>${actionBtn}</td>
+        </tr>`;
+      }).join("");
+
+      // Menu Management
+      document.getElementById("menuManageBody").innerHTML = menus.map(m => `
+        <tr>
+          <td>${m.name}</td>
+          <td>${m.category}</td>
+          <td>${formatRp(m.price)}</td>
+          <td>${m.available ? `<span class="badge badge-selesai">Tersedia</span>` : `<span class="badge badge-baru">Habis</span>`}</td>
+          <td><button class="btn btn-sm btn-outline" onclick="toggleAvail(${m.id})">${m.available ? "Set Habis" : "Set Tersedia"}</button></td>
+        </tr>
+      `).join("");
+
+      // Report
+      document.getElementById("reportSummary").textContent = `Total Pesanan Valid: ${orders.length} pesanan • Total Omzet: ${formatRp(totalRev)}`;
+      document.getElementById("reportBody").innerHTML = orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.customer}</td>
+          <td>${statusBadge(o.status)}</td>
+          <td>${formatRp(o.total)}</td>
+        </tr>
+      `).join("");
+
+      renderAccounts();
+    }
+
+    if (currentRole) {
+      showApp();
+    }
+  </script>
+</body>
+</html>
